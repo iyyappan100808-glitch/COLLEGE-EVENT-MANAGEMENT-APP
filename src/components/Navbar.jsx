@@ -1,17 +1,22 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Calendar, PlusCircle } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, Calendar, PlusCircle, LogOut } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const Navbar = () => {
+const Navbar = ({ userRole, onLogout }) => {
     const [isOpen, setIsOpen] = useState(false);
     const location = useLocation();
+    const navigate = useNavigate();
 
     const navLinks = [
         { name: 'Home', path: '/' },
         { name: 'Events', path: '/events' },
-        // { name: 'Dashboard', path: '/dashboard' },
     ];
+
+    const handleLogout = () => {
+        onLogout();
+        navigate('/login');
+    };
 
     return (
         <nav className="fixed w-full z-50 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800">
@@ -20,7 +25,7 @@ const Navbar = () => {
                     <Link to="/" className="flex items-center gap-2">
                         <Calendar className="h-8 w-8 text-indigo-600 dark:text-indigo-500" />
                         <span className="font-bold text-xl text-zinc-900 dark:text-white tracking-tight">
-                            CampusEvents
+                            KiTE
                         </span>
                     </Link>
 
@@ -32,20 +37,34 @@ const Navbar = () => {
                                     key={link.name}
                                     to={link.path}
                                     className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${location.pathname === link.path
-                                            ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20'
-                                            : 'text-zinc-600 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                                        ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20'
+                                        : 'text-zinc-600 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
                                         }`}
                                 >
                                     {link.name}
                                 </Link>
                             ))}
-                            <Link
-                                to="/create-event"
-                                className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
-                            >
-                                <PlusCircle className="h-4 w-4" />
-                                <span>Create Event</span>
-                            </Link>
+                            {userRole === 'faculty' && (
+                                <Link
+                                    to="/create-event"
+                                    className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
+                                >
+                                    <PlusCircle className="h-4 w-4" />
+                                    <span>Create Event</span>
+                                </Link>
+                            )}
+                            <div className="ml-4 pl-4 border-l border-zinc-300 dark:border-zinc-700">
+                                <span className="text-sm text-zinc-600 dark:text-zinc-400 mr-4">
+                                    {userRole === 'faculty' ? '👨‍🏫 Faculty' : '👨‍🎓 Student'}
+                                </span>
+                                <button
+                                    onClick={handleLogout}
+                                    className="flex items-center gap-2 text-zinc-600 dark:text-zinc-300 hover:text-red-600 dark:hover:text-red-400 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                                >
+                                    <LogOut className="h-4 w-4" />
+                                    <span>Logout</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -77,21 +96,41 @@ const Navbar = () => {
                                     to={link.path}
                                     onClick={() => setIsOpen(false)}
                                     className={`block px-3 py-2 rounded-md text-base font-medium ${location.pathname === link.path
-                                            ? 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20'
-                                            : 'text-zinc-600 dark:text-zinc-300 hover:text-indigo-600'
+                                        ? 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20'
+                                        : 'text-zinc-600 dark:text-zinc-300 hover:text-indigo-600'
                                         }`}
                                 >
                                     {link.name}
                                 </Link>
                             ))}
-                            <Link
-                                to="/create-event"
-                                onClick={() => setIsOpen(false)}
-                                className="flex items-center gap-2 w-full text-left px-3 py-2 text-indigo-600 font-medium"
-                            >
-                                <PlusCircle className="h-4 w-4" />
-                                Creat Event
-                            </Link>
+                            {userRole === 'faculty' && (
+                                <Link
+                                    to="/create-event"
+                                    onClick={() => setIsOpen(false)}
+                                    className={`flex items-center gap-2 block px-3 py-2 rounded-md text-base font-medium ${location.pathname === '/create-event'
+                                        ? 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20'
+                                        : 'text-zinc-600 dark:text-zinc-300 hover:text-indigo-600'
+                                        }`}
+                                >
+                                    <PlusCircle className="h-4 w-4" />
+                                    <span>Create Event</span>
+                                </Link>
+                            )}
+                            <div className="border-t border-zinc-300 dark:border-zinc-700 mt-2 pt-2">
+                                <p className="px-3 py-2 text-sm text-zinc-600 dark:text-zinc-400">
+                                    {userRole === 'faculty' ? '👨‍🏫 Faculty' : '👨‍🎓 Student'}
+                                </p>
+                                <button
+                                    onClick={() => {
+                                        setIsOpen(false);
+                                        handleLogout();
+                                    }}
+                                    className="flex items-center gap-2 w-full px-3 py-2 rounded-md text-base font-medium text-zinc-600 dark:text-zinc-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+                                >
+                                    <LogOut className="h-4 w-4" />
+                                    <span>Logout</span>
+                                </button>
+                            </div>
                         </div>
                     </motion.div>
                 )}
